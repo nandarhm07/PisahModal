@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PisahModal — Kelola Keuangan UMKM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0f2942;
+      --navy-light: color-mix(in srgb, var(--navy) 80%, #fff);
+      --hero-end: #1d4973;
+      --green: #0d9468;
+      --green-hover: color-mix(in srgb, var(--green) 82%, #000);
+      --green-soft: color-mix(in srgb, var(--green) 12%, var(--surface));
+      --red: #dc4c4c;
+      --red-soft: color-mix(in srgb, var(--red) 12%, var(--surface));
+      --amber: #d97706;
+      --amber-soft: color-mix(in srgb, var(--amber) 16%, var(--surface));
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --heading: #0f2942;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent-ink: var(--green);
+      --ok-ink: #065f46;
+      --bad-ink: #991b1b;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 41, 66, 0.05);
+      color-scheme: light;
+    }
+    :root[data-mode="dark"] {
+      --bg: #0b1220;
+      --surface: #131d2f;
+      --text: #e2e8f0;
+      --heading: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #25324a;
+      --accent-ink: color-mix(in srgb, var(--green) 55%, #fff);
+      --ok-ink: #6ee7b7;
+      --bad-ink: #fca5a5;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+    }
+    /* Tema warna */
+    :root[data-theme="biru"]   { --green: #2563eb; --navy: #0f2a5c; --hero-end: #1e4fa0; }
+    :root[data-theme="ungu"]   { --green: #7c3aed; --navy: #2e1065; --hero-end: #5b21b6; }
+    :root[data-theme="oranye"] { --green: #c2410c; --navy: #431407; --hero-end: #9a3412; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    button {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Typography Helpers */
+    h1 { font-size: 26px; font-weight: 800; color: var(--heading); }
+    h2 { font-size: 20px; font-weight: 700; color: var(--heading); }
+    h3 { font-size: 16px; font-weight: 700; color: var(--heading); margin-bottom: 14px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .small-text { font-size: 12px; margin-top: 8px; }
+    .text-green { color: var(--accent-ink); }
+    .text-red { color: var(--red); }
+    .center-text { text-align: center; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--green-hover); }
+
+    .btn-dark {
+      background: var(--navy);
+      color: #fff;
+    }
+    .btn-dark:hover { background: var(--navy-light); }
+
+    .btn-danger {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn-danger:hover { opacity: 0.9; }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--heading);
+    }
+    .btn-outline:hover { background: var(--bg); }
+
+    .btn-danger-text {
+      color: var(--red);
+      margin-bottom: 10px;
+    }
+
+    .text-link {
+      background: none;
+      border: none;
+      color: var(--accent-ink);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 0;
+    }
+    .text-link:hover { text-decoration: underline; }
+
+    /* Forms */
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--heading);
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px var(--green-soft);
+    }
+    .form-row-end {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+    }
+
+    /* Auth Pages */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--bg) 0%, var(--surface) 100%);
+    }
+
+    .auth-card {
+      display: none;
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      padding: 36px 28px;
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(15, 41, 66, 0.08);
+      animation: fadeIn 0.25s ease;
+    }
+    .auth-card.active { display: block; }
+    .auth-card h1 span { color: var(--accent-ink); }
+    .auth-card .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 8px 0 24px;
+    }
+    .logo-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 30px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+    }
+    .illustration { font-size: 56px; margin-bottom: 16px; }
+    .btn-group { display: flex; flex-direction: column; gap: 10px; }
+    .auth-footer { text-align: center; margin-top: 20px; font-size: 13px; color: var(--muted); }
+    .otp-input { text-align: center; font-size: 22px; letter-spacing: 8px; font-weight: 700; }
+
+    /* Responsive App Shell (Desktop Sidebar + Mobile Bottom Nav) */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 250px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 20;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--heading);
+      padding: 0 12px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .sidebar-brand b { color: var(--accent-ink); }
+    .logo-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--navy);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: left;
+    }
+    .nav-item:hover { background: var(--bg); color: var(--heading); }
+    .nav-item.active { background: var(--green-soft); color: var(--accent-ink); }
+
+    .main-content {
+      flex: 1;
+      margin-left: 250px;
+      padding: 0 32px 48px;
+      max-width: 1200px;
+    }
+
+    .topbar {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .topbar-mobile-brand { display: none; font-size: 20px; font-weight: 800; color: var(--heading); }
+    .topbar-mobile-brand span { color: var(--accent-ink); }
+    .badge-biz {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--heading);
+    }
+    .icon-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--heading);
+      display: grid;
+      place-items: center;
+    }
+    .dot-notif {
+      position: absolute;
+      top: 9px;
+      right: 10px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    /* Views & Cards */
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .subpage-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .back-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      color: var(--heading);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .form-card { max-width: 560px; }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .card-header h3 { margin-bottom: 0; }
+
+    /* Dashboard Grids */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.5fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--hero-end) 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .pill-glass {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      color: #fff;
+    }
+    .hero-balance {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 16px 0;
+      letter-spacing: -0.5px;
+    }
+    .hero-footer {
+      display: flex;
+      gap: 24px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .hero-footer small { display: block; font-size: 11px; color: #cbd5e1; }
+    .hero-footer strong { font-size: 14px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 19px; font-weight: 800; color: var(--heading); margin-top: 6px; }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .action-btn {
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .action-btn.primary { background: var(--green); color: #fff; }
+    .action-btn.primary:hover { background: var(--green-hover); }
+    .action-btn.dark { background: var(--navy); color: #fff; }
+    .action-btn.dark:hover { background: var(--navy-light); }
+    .action-btn.soft { background: var(--green-soft); color: var(--accent-ink); }
+    .action-btn.soft:hover { filter: brightness(0.96); }
+
+    /* Transactions */
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .filter-bar input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+    }
+    .filter-bar input:focus {
+      border-color: var(--green);
+    }
+    .filter-bar select {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      outline: none;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-item.clickable { cursor: pointer; transition: background 0.15s ease; }
+    .tx-item.clickable:hover { background: var(--bg); border-radius: 10px; padding-left: 8px; padding-right: 8px; }
+
+    .tx-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .tx-icon.income { background: var(--green-soft); color: var(--accent-ink); }
+    .tx-icon.expense { background: var(--red-soft); color: var(--red); }
+
+    .tx-info { flex: 1; }
+    .tx-info strong { display: block; font-size: 14px; color: var(--heading); }
+    .tx-info small { color: var(--muted); font-size: 12px; }
+    .tx-amount { font-weight: 700; font-size: 14px; }
+
+    /* Progress, Sliders & Pills */
+    .pill {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .pill-success { background: var(--green-soft); color: var(--accent-ink); }
+    .pill-warning { background: var(--amber-soft); color: var(--amber); }
+    .pill-danger { background: var(--red-soft); color: var(--red); }
+
+    .health-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .progress-bar {
+      height: 10px;
+      background: var(--bg);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .progress-bar.dual { background: var(--red-soft); }
+    .progress-bar div {
+      height: 100%;
+      background: var(--green);
+      border-radius: 20px;
+      transition: width 0.3s ease;
+    }
+
+    .slider-group { margin-bottom: 16px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .slider-group input[type="range"] { width: 100%; accent-color: var(--green); }
+    .row-between { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; }
+    .alloc-preview { margin: 16px 0; }
+    .report-row { display: flex; justify-content: space-between; padding: 10px 0; font-size: 14px; }
+    hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+    .sim-result { margin-top: 16px; }
+    .alert-box { padding: 14px; border-radius: 12px; font-size: 13px; margin-top: 12px; }
+    .alert-box.safe { background: var(--green-soft); color: var(--ok-ink); }
+    .alert-box.warn { background: var(--red-soft); color: var(--bad-ink); }
+
+    .avatar-lg {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      font-size: 28px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toast {
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      animation: slideIn 0.25s ease;
+    }
+    .toast.success { background: var(--green); }
+    .toast.error { background: var(--red); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Back button, menu tampilan, dark-mode fixes */
+    .back-btn:hover { background: var(--bg); }
+    .auth-back { display: inline-flex; margin-bottom: 18px; font-size: 13px; }
+    .filter-bar input, .filter-bar select { background: var(--surface); color: var(--text); }
+    :root[data-mode="dark"] .btn-dark, :root[data-mode="dark"] .action-btn.dark { background: color-mix(in srgb, var(--navy) 55%, #fff); }
+    .topbar-actions { display: flex; gap: 8px; }
+    .auth-menu-btn { position: fixed; top: 16px; right: 16px; z-index: 30; }
+    .theme-menu {
+      position: fixed; top: 64px; right: 16px; z-index: 40;
+      width: min(300px, calc(100vw - 24px));
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2); animation: fadeIn 0.15s ease;
+    }
+    .menu-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+    .menu-title.gap { margin-top: 16px; }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--bg); padding: 4px; border-radius: 12px; }
+    .seg button { border: none; background: transparent; color: var(--muted); padding: 8px 4px; border-radius: 9px; font-weight: 600; font-size: 12px; }
+    .seg button[aria-pressed="true"] { background: var(--surface); color: var(--heading); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); }
+    .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .swatches button { background: none; border: 2px solid transparent; border-radius: 12px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--muted); }
+    .swatches i { width: 28px; height: 28px; border-radius: 50%; background: var(--sw); }
+    .swatches button[aria-pressed="true"] { border-color: var(--sw); color: var(--heading); }
+
+    /* v3: kategori ikon, nominal, kebiasaan */
+    .tx-icon { font-size: 20px; }
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+    .cat-chip { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); font-size: 11px; font-weight: 600; text-align: center; line-height: 1.2; }
+    .cat-chip .ico { font-size: 24px; }
+    .cat-chip:hover { background: var(--bg); }
+    .cat-chip[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); color: var(--accent-ink); }
+    .cat-chip.add { border-style: dashed; color: var(--muted); }
+    .cat-del { position: absolute; top: 2px; right: 6px; font-size: 14px; color: var(--muted); }
+    .cat-add { margin-top: 12px; padding: 14px; border: 1px dashed var(--border); border-radius: 14px; background: var(--bg); }
+    .icon-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin: 6px 0 12px; }
+    .icon-grid button { font-size: 20px; padding: 6px 0; border: 2px solid transparent; border-radius: 10px; background: var(--surface); }
+    .icon-grid button[aria-pressed="true"] { border-color: var(--green); }
+    .amt-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .amt-chips button { padding: 5px 10px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; }
+    .dots { display: flex; gap: 8px; margin: 4px 0 10px; }
+    .dots span { flex: 1; text-align: center; font-size: 11px; color: var(--muted); }
+    .dots i { height: 28px; border-radius: 8px; background: var(--bg); display: grid; place-items: center; font-style: normal; margin-bottom: 4px; }
+    .dots .on i { background: var(--green); color: #fff; }
+
+    /* Dompet & Laporan interaktif */
+    .wallet-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; margin-left: 6px; border-radius: 20px; background: var(--green-soft); color: var(--accent-ink); font-size: 11px; font-weight: 700; vertical-align: middle; }
+    .wallet-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .wallet-row:last-child { border-bottom: none; }
+    .wallet-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: var(--green-soft); flex-shrink: 0; }
+    .wallet-info { flex: 1; min-width: 0; }
+    .wallet-info strong { display: block; font-size: 14px; color: var(--heading); }
+    .wallet-info small { color: var(--muted); font-size: 12px; }
+    .wallet-bal { font-weight: 800; font-size: 15px; color: var(--heading); }
+    .wallet-del { border: none; background: var(--red-soft); color: var(--red); width: 32px; height: 32px; border-radius: 10px; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+    .wallet-add-input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); margin-top: 6px; }
+    .seg.seg-2 { grid-template-columns: repeat(2, 1fr); }
+    .seg.seg-2 button { padding: 10px 4px; font-size: 13px; }
+    .rep-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .rep-nav strong { color: var(--heading); font-size: 15px; }
+    .rep-nav button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .rep-total { font-size: 28px; font-weight: 800; color: var(--heading); margin: 6px 0 12px; }
+    .chart-wrap svg { width: 100%; height: auto; display: block; }
+    .chart-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .chart-legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+    .chart-legend i.dash { border-top-style: dashed; }
+    .donut-wrap { display: flex; justify-content: center; margin: 6px 0 18px; }
+    .donut-wrap svg { width: 200px; height: 200px; }
+    .cat-row { padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .cat-row:last-child { border-bottom: none; }
+    .cat-row-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .cat-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; flex-shrink: 0; }
+    .cat-meta { flex: 1; min-width: 0; }
+    .cat-meta strong { display: block; font-size: 14px; color: var(--heading); }
+    .cat-meta small { color: var(--muted); font-size: 12px; }
+    .cat-amt { text-align: right; font-weight: 700; font-size: 14px; color: var(--heading); }
+    .cat-amt small { display: block; color: var(--muted); font-weight: 600; font-size: 12px; }
+    .cat-bar { height: 8px; border-radius: 20px; background: var(--bg); overflow: hidden; }
+    .cat-bar div { height: 100%; border-radius: 20px; transition: width 0.3s ease; }
+
+    /* Pocket & mutasi pos alokasi */
+    .pocket-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 8px; }
+    .pocket { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .pocket .stat-label { display: block; }
+    .pocket-val { font-size: 18px; font-weight: 800; color: var(--heading); }
+    .seg.seg-4 { grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; }
+    .mut-date { font-size: 12px; font-weight: 700; color: var(--muted); margin: 14px 0 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+    @media (max-width: 768px) { .pocket-grid { grid-template-columns: 1fr; } }
+
+    /* RESPONSIVE BREAKPOINTS (TABLET & MOBILE) */
+    @media (max-width: 900px) {
+      .dashboard-grid, .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+      .quick-actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 68px;
+        flex-direction: row;
+        padding: 0;
+        border-right: none;
+        border-top: 1px solid var(--border);
+      }
+      .sidebar-brand { display: none; }
+      .nav-menu {
+        flex-direction: row;
+        width: 100%;
+        justify-content: space-around;
+        align-items: center;
+        gap: 0;
+      }
+      .nav-item {
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px;
+        font-size: 11px;
+        background: transparent !important;
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 0 16px 88px;
+      }
+      .topbar-mobile-brand { display: block; }
+      .hero-balance { font-size: 26px; }
+      .filter-bar { flex-direction: column; }
+    }
+  </style>
+<script>
+    const PREF_KEY = 'pisahmodal_prefs_v1';
+    const prefs = { mode: 'auto', theme: 'emerald' };
+    try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY)) || {}); } catch (e) {}
+    const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+    function applyPrefs() {
+      const dark = prefs.mode === 'dark' || (prefs.mode === 'auto' && darkMQ.matches);
+      document.documentElement.dataset.mode = dark ? 'dark' : 'light';
+      document.documentElement.dataset.theme = prefs.theme;
+      document.querySelectorAll('#modeSeg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === prefs.mode));
+      document.querySelectorAll('#themeSwatches button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.theme === prefs.theme));
+    }
+    applyPrefs();
+  </script>
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+    <!-- MENU TAMPILAN (mode & tema) -->
+  <div id="themeMenu" class="theme-menu hidden" role="dialog" aria-label="Pengaturan tampilan">
+    <p class="menu-title">Mode Tampilan</p>
+    <div class="seg" id="modeSeg">
+      <button type="button" data-mode="light" aria-pressed="false">☀️ Terang</button>
+      <button type="button" data-mode="dark" aria-pressed="false">🌙 Gelap</button>
+      <button type="button" data-mode="auto" aria-pressed="false">🖥️ Auto</button>
+    </div>
+    <p class="menu-title gap">Warna Tema</p>
+    <div class="swatches" id="themeSwatches">
+      <button type="button" data-theme="emerald" style="--sw:#0d9468" aria-pressed="false"><i></i>Zamrud</button>
+      <button type="button" data-theme="biru" style="--sw:#2563eb" aria-pressed="false"><i></i>Samudra</button>
+      <button type="button" data-theme="ungu" style="--sw:#7c3aed" aria-pressed="false"><i></i>Royal</button>
+      <button type="button" data-theme="oranye" style="--sw:#c2410c" aria-pressed="false"><i></i>Senja</button>
+    </div>
+  </div>
+
+  <!-- AUTH & ONBOARDING WRAPPER -->
+  <div id="authWrapper" class="auth-wrapper">
+    <button class="icon-btn menu-trigger auth-menu-btn" id="menuBtnAuth" aria-label="Menu tampilan" aria-expanded="false" aria-controls="themeMenu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.9-4.5-9-10-9z"/></svg>
+          </button>
+    <!-- SPLASH -->
+    <section id="splash" class="auth-card active">
+      <div class="logo-box">P</div>
+      <h1>Pisah<span>Modal.</span></h1>
+      <p class="subtitle">Kelola keuangan usaha lebih teratur. Pisahkan modal kerja, keuntungan, dan kebutuhan pribadi dalam satu tempat.</p>
+      <div class="btn-group">
+        <button class="btn btn-primary" data-goto="onboarding">Mulai Sekarang</button>
+        <button class="btn btn-outline" data-goto="login">Saya Sudah Punya Akun</button>
+      </div>
+    </section>
+
+    <!-- ONBOARDING -->
+    <section id="onboarding" class="auth-card">
+      <button type="button" class="back-btn auth-back" data-auth-back>← Kembali</button>
+      <div class="illustration">📊</div>
+      <h2>Keuangan Usaha Lebih Terarah</h2>
+      <p class="subtitle">Catat arus kas harian, atur pembagian laba otomatis dengan Smart Allocation, dan lindungi batas aman modal usahamu.</p>
+      <div class="btn-group">
+        <button class="btn btn-primary" data-goto="register">Buat Akun Baru</button>
+        <button class="btn btn-outline" data-goto="login">Masuk ke Akun</button>
+      </div>
+    </section>
+
+    <!-- LOGIN -->
+    <section id="login" class="auth-card">
+      <button type="button" class="back-btn auth-back" data-auth-back>← Kembali</button>
+      <h2>Selamat Datang Kembali</h2>
+      <p class="subtitle">Masuk untuk memantau perkembangan keuangan usahamu.</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" placeholder="nama@email.com" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Kata Sandi</label>
+          <input id="loginPass" type="password" placeholder="Masukkan kata sandi" required>
+        </div>
+        <div class="form-row-end">
+          <button type="button" class="text-link" data-goto="forgot">Lupa kata sandi?</button>
+        </div>
+        <button type="submit" class="btn btn-primary">Masuk</button>
+      </form>
+      <p class="auth-footer">Belum punya akun? <button type="button" class="text-link" data-goto="register">Daftar sekarang</button></p>
+    </section>
+
+    <!-- REGISTER -->
+    <section id="register" class="auth-card">
+      <button type="button" class="back-btn auth-back" data-auth-back>← Kembali</button>
+      <h2>Buat Akun Usaha</h2>
+      <p class="subtitle">Mulai pisahkan keuangan pribadi dan bisnis hari ini.</p>
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="regName">Nama Lengkap</label>
+          <input id="regName" type="text" placeholder="Contoh: Rina Putri" required>
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email Aktif</label>
+          <input id="regEmail" type="email" placeholder="nama@email.com" required>
+        </div>
+        <div class="form-group">
+          <label for="regPass">Kata Sandi</label>
+          <input id="regPass" type="password" placeholder="Minimal 6 karakter" minlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Daftar & Lanjutkan</button>
+      </form>
+      <p class="auth-footer">Sudah punya akun? <button type="button" class="text-link" data-goto="login">Masuk</button></p>
+    </section>
+
+    <!-- OTP -->
+    <section id="otp" class="auth-card">
+      <button type="button" class="back-btn auth-back" data-auth-back>← Kembali</button>
+      <h2>Verifikasi Akun</h2>
+      <p class="subtitle">Masukkan kode OTP simulasi: <strong>123456</strong></p>
+      <form id="otpForm">
+        <div class="form-group">
+          <input id="otpCode" type="text" class="otp-input" placeholder="123456" maxlength="6" value="123456" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Verifikasi</button>
+      </form>
+    </section>
+
+    <!-- FORGOT PASSWORD -->
+    <section id="forgot" class="auth-card">
+      <button type="button" class="back-btn auth-back" data-auth-back>← Kembali</button>
+      <h2>Pemulihan Akun</h2>
+      <p class="subtitle">Masukkan email terdaftar untuk menerima tautan pemulihan.</p>
+      <form id="forgotForm">
+        <div class="form-group">
+          <label for="forgotEmail">Email</label>
+          <input id="forgotEmail" type="email" placeholder="nama@email.com" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Kirim Kode Pemulihan</button>
+        <button type="button" class="btn btn-outline" style="margin-top: 10px;" data-goto="login">Kembali ke Login</button>
+      </form>
+    </section>
+
+    <!-- BUSINESS SETUP -->
+    <section id="setup" class="auth-card">
+      <button type="button" class="back-btn auth-back" data-auth-back>← Kembali</button>
+      <h2>Profil Usaha Awal</h2>
+      <p class="subtitle">Lengkapi data dasar agar perhitungan modal akurat.</p>
+      <form id="setupForm">
+        <div class="form-group">
+          <label for="bizName">Nama Usaha</label>
+          <input id="bizName" type="text" value="Usaha Saya" required>
+        </div>
+        <div class="form-group">
+          <label for="bizCategory">Kategori Usaha</label>
+          <select id="bizCategory">
+            <option value="Warung / Sembako">Warung / Sembako</option>
+            <option value="Kuliner & Minuman">Kuliner & Minuman</option>
+            <option value="Fashion & Retail">Fashion & Retail</option>
+            <option value="Jasa & Layanan">Jasa & Layanan</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="capitalInput">Modal Awal Usaha (Rp)</label>
+          <input id="capitalInput" class="money" type="text" inputmode="numeric" value="0">
+        </div>
+        <button type="submit" class="btn btn-primary">Simpan & Masuk Dashboard</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL (RESPONSIVE SIDEBAR + MOBILE BOTTOM NAV) -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Sidebar / Mobile Nav -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-sm">P</div>
+        <span>Pisah<b>Modal.</b></span>
+      </div>
+      <nav class="nav-menu" id="mainNav">
+        <button class="nav-item active" data-page="dashboard">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Beranda</span>
+        </button>
+        <button class="nav-item" data-page="transactions">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span>Transaksi</span>
+        </button>
+        <button class="nav-item" data-page="wallets">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20"/><circle cx="17" cy="15" r="1"/></svg>
+          <span>Dompet</span>
+        </button>
+        <button class="nav-item" data-page="allocation">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          <span>Alokasi</span>
+        </button>
+        <button class="nav-item" data-page="reports">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Laporan</span>
+        </button>
+        <button class="nav-item" data-page="profile">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profil</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-mobile-brand">Pisah<span>Modal.</span></div>
+        <div class="topbar-info">
+          <span id="headerBizName" class="badge-biz">Usaha Saya</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn menu-trigger" id="menuBtn" aria-label="Menu tampilan" aria-expanded="false" aria-controls="themeMenu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.9-4.5-9-10-9z"/></svg>
+          </button>
+          <button class="icon-btn" data-page="notifications" aria-label="Notifikasi">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="dot-notif"></span>
+        </button>
+        </div>
+      </header>
+
+      <!-- PAGE: DASHBOARD -->
+      <section id="dashboard" class="view active">
+        <div class="page-header">
+          <div>
+            <p class="muted">Selamat datang kembali,</p>
+            <h2 id="welcomeName">Pengguna</h2>
+          </div>
+          <span class="pill pill-success">● Usaha Aktif</span>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <h3>👛 Cara baca dompet usaha</h3>
+            <p class="muted"><strong class="text-green">Aset</strong> = uang yang <b>masuk</b> ke dompet.<br><strong class="text-red">Liabilitas</strong> = uang yang <b>keluar</b> dari dompet.</p>
+            <p class="small-text" id="walletMsg"></p>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3 id="streakTitle">🔥 0 hari</h3><button class="btn btn-sm btn-primary" id="habitCta" data-page="income">Catat sekarang · 2 menit</button></div>
+            <div class="dots" id="habitDots"></div>
+            <p class="muted" id="habitMsg"></p>
+          </div>
+        </div>
+        <div class="dashboard-grid">
+          <!-- Hero Balance Card -->
+          <div class="hero-card">
+            <div class="hero-top">
+              <span>👛 Isi Dompet Usaha</span>
+              <span class="pill-glass">Terpantau</span>
+            </div>
+            <div class="hero-balance" id="cashBalance">Rp0</div>
+            <div class="hero-footer">
+              <div>
+                <small>Modal Awal</small>
+                <strong id="initialCapitalDisplay">Rp0</strong>
+              </div>
+              <div>
+                <small>Dana Teralokasi</small>
+                <strong id="allocatedDisplay">Rp0</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Stat Cards -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Modal Kerja Tersedia</span>
+              <strong class="stat-value" id="workingCapital">Rp0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Laba Bersih Tercatat</span>
+              <strong class="stat-value" id="netProfit">Rp0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Uang Masuk · Aset</span>
+              <strong class="stat-value text-green" id="totalIncome">Rp0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Uang Keluar · Liabilitas</span>
+              <strong class="stat-value text-red" id="totalExpense">Rp0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total Saldo Dompet -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Total Saldo Dompet</h3>
+            <button class="text-link" data-page="wallets">Kelola Dompet</button>
+          </div>
+          <div class="stat-value" id="walletTotalHome" style="font-size: 24px; margin-top: 0;">Rp0</div>
+          <p class="muted small-text" id="walletSummaryHome"></p>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+          <h3>Aksi Cepat</h3>
+          <div class="quick-actions">
+            <button class="action-btn primary" data-page="income">+ Uang Masuk</button>
+            <button class="action-btn dark" data-page="expense">− Uang Keluar</button>
+            <button class="action-btn soft" data-page="allocation">Smart Allocation</button>
+            <button class="action-btn soft" data-page="protection">Modal Protection</button>
+          </div>
+        </div>
+
+        <!-- Recent Transactions & Health -->
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Transaksi Terbaru</h3>
+              <button class="text-link" data-page="transactions">Lihat Semua</button>
+            </div>
+            <div id="recentTransactions" class="tx-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>Kesehatan Modal Kerja</h3>
+            <div class="health-status">
+              <span class="muted">Rasio Keamanan Modal</span>
+              <span id="healthBadge" class="pill pill-success">Aman</span>
+            </div>
+            <div class="progress-bar"><div id="healthBar" style="width: 100%"></div></div>
+            <p class="muted small-text" id="healthDesc">Modal kerja berada di atas batas minimum operasional (Rp0).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: ADD INCOME -->
+      <section id="income" class="view">
+        <div class="subpage-header">
+          <button class="back-btn" data-back>← Kembali</button>
+          <h2>Uang Masuk 💵</h2>
+        </div>
+        <div class="card form-card">
+          <form id="incomeForm">
+            <div class="form-group">
+              <label for="incomeName">Keterangan Pemasukan</label>
+              <input id="incomeName" type="text" placeholder="Contoh: Penjualan harian" required>
+            </div>
+            <div class="form-group">
+              <label for="incomeAmount">Nominal (Rp)</label>
+              <input id="incomeAmount" class="money" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 500.000" required><div class="amt-chips" data-for="incomeAmount"><button type="button" data-v="10000">+10rb</button><button type="button" data-v="50000">+50rb</button><button type="button" data-v="100000">+100rb</button><button type="button" data-v="500000">+500rb</button></div>
+            </div>
+            <div class="form-group">
+              <label for="incomeWallet">Pilih Dompet</label>
+              <select id="incomeWallet"></select>
+            </div>
+            <div class="form-group" data-cattype="income">
+              <label>Kategori</label>
+              <div class="cat-grid" id="catGrid-income"></div>
+              <div class="cat-add hidden" id="catAdd-income">
+                <label for="catName-income" style="font-size:13px;font-weight:600">Nama kategori baru</label>
+                <input id="catName-income" data-catname type="text" maxlength="24" placeholder="Contoh: Donasi" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);margin-top:6px">
+                <p class="muted small-text">Pilih logo:</p>
+                <div class="icon-grid" id="iconGrid-income"></div>
+                <button type="button" class="btn btn-sm btn-outline" data-savecat>Simpan Kategori</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Simpan Pemasukan</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- PAGE: ADD EXPENSE -->
+      <section id="expense" class="view">
+        <div class="subpage-header">
+          <button class="back-btn" data-back>← Kembali</button>
+          <h2>Uang Keluar 💸</h2>
+        </div>
+        <div class="card form-card">
+          <form id="expenseForm">
+            <div class="form-group">
+              <label for="expenseName">Keterangan Pengeluaran</label>
+              <input id="expenseName" type="text" placeholder="Contoh: Belanja stok bahan baku" required>
+            </div>
+            <div class="form-group">
+              <label for="expenseAmount">Nominal (Rp)</label>
+              <input id="expenseAmount" class="money" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 250.000" required><div class="amt-chips" data-for="expenseAmount"><button type="button" data-v="10000">+10rb</button><button type="button" data-v="50000">+50rb</button><button type="button" data-v="100000">+100rb</button><button type="button" data-v="500000">+500rb</button></div>
+            </div>
+            <div class="form-group">
+              <label for="expenseWallet">Pilih Dompet</label>
+              <select id="expenseWallet"></select>
+            </div>
+            <div class="form-group" data-cattype="expense">
+              <label>Kategori</label>
+              <div class="cat-grid" id="catGrid-expense"></div>
+              <div class="cat-add hidden" id="catAdd-expense">
+                <label for="catName-expense" style="font-size:13px;font-weight:600">Nama kategori baru</label>
+                <input id="catName-expense" data-catname type="text" maxlength="24" placeholder="Contoh: Donasi" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);margin-top:6px">
+                <p class="muted small-text">Pilih logo:</p>
+                <div class="icon-grid" id="iconGrid-expense"></div>
+                <button type="button" class="btn btn-sm btn-outline" data-savecat>Simpan Kategori</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-danger">Simpan Pengeluaran</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- PAGE: TRANSACTIONS -->
+      <section id="transactions" class="view">
+        <div class="page-header">
+          <h2>Riwayat Transaksi</h2>
+          <div class="header-actions">
+            <button class="btn btn-sm btn-primary" data-page="income">+ Uang Masuk</button>
+            <button class="btn btn-sm btn-dark" data-page="expense">− Uang Keluar</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="filter-bar">
+            <input id="searchTx" type="text" placeholder="Cari nama transaksi...">
+            <select id="filterType">
+              <option value="all">Semua Jenis</option>
+              <option value="income">Uang Masuk</option>
+              <option value="expense">Uang Keluar</option>
+            </select>
+          </div>
+          <div id="transactionList" class="tx-list"></div>
+        </div>
+      </section>
+
+      <!-- PAGE: TRANSACTION DETAIL -->
+      <section id="detail" class="view">
+        <div class="subpage-header">
+          <button class="back-btn" data-back>← Kembali</button>
+          <h2>Detail Transaksi</h2>
+        </div>
+        <div class="card form-card" id="detailContent"></div>
+      </section>
+
+      <!-- PAGE: SMART ALLOCATION -->
+      <section id="allocation" class="view">
+        <div class="page-header">
+          <div>
+            <h2>Smart Allocation</h2>
+            <p class="muted">Bagi laba bersih secara proporsional agar modal tetap berkembang.</p>
+          </div>
+        </div>
+        <div class="two-col-grid">
+          <div class="hero-card">
+            <span>Laba Bersih Tersedia untuk Dialokasi</span>
+            <div class="hero-balance" id="allocationProfit">Rp0</div>
+            <small>Hanya laba positif yang dapat dibagikan ke pos alokasi.</small>
+          </div>
+          <div class="card">
+            <h3>Atur Persentase Pembagian</h3>
+            <div class="slider-group">
+              <div class="slider-label"><span>Pengembangan Usaha</span><strong id="v1">50%</strong></div>
+              <input type="range" id="s1" min="0" max="100" value="50">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Dana Cadangan Darurat</span><strong id="v2">20%</strong></div>
+              <input type="range" id="s2" min="0" max="100" value="20">
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Kebutuhan Pribadi Pemilik</span><strong id="v3">30%</strong></div>
+              <input type="range" id="s3" min="0" max="100" value="30">
+            </div>
+            <hr>
+            <div class="row-between">
+              <strong>Total Persentase</strong>
+              <strong id="totalPercent" class="text-green">100%</strong>
+            </div>
+            <div id="allocationAmounts" class="alloc-preview"></div>
+            <button id="confirmAllocBtn" class="btn btn-primary">Terapkan Alokasi Laba</button>
+          </div>
+        </div>
+        <!-- [BARU] Saldo pos alokasi & pencairan jatah pribadi -->
+        <div class="card">
+          <h3>Saldo Pos Alokasi</h3>
+          <div id="allocPosList"></div>
+          <hr>
+          <h3 id="cairTitle">Cairkan Jatah Pribadi</h3>
+          <p class="muted small-text" id="cairHint">Uang diambil dari dompet pilihan Anda, tercatat sebagai Penarikan Pribadi (Prive), dan tidak mengurangi laba bersih usaha.</p>
+          <div class="form-group" style="margin-top: 12px;"> <!-- [BARU] pilih pos yang dicairkan -->
+            <label for="cairPos">Pos yang Dicairkan</label>
+            <select id="cairPos"></select>
+          </div>
+          <div class="form-group" id="cairWalletGroup">
+            <label for="cairWallet">Dompet Sumber</label>
+            <select id="cairWallet"></select>
+          </div>
+          <div class="form-group">
+            <label for="cairAmount">Nominal Penarikan (Rp)</label>
+            <input id="cairAmount" class="money" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 500.000">
+            <button type="button" class="text-link" id="cairAllBtn" style="margin-top: 6px;">Isi seluruh saldo pos</button> <!-- [BARU] -->
+          </div>
+          <button type="button" id="cairBtn" class="btn btn-primary">Cairkan Jatah Pribadi</button>
+        </div>
+        <!-- [BARU] Mutasi pos alokasi (track record kronologis) -->
+        <div class="card">
+          <h3>Mutasi Pos Alokasi</h3>
+          <p class="muted small-text" style="margin-bottom: 10px;">Riwayat setiap alokasi dan pencairan, urut dari yang terbaru.</p>
+          <div class="seg seg-4" id="posFilter">
+            <button type="button" data-posfilter="all" aria-pressed="true">Semua</button>
+            <button type="button" data-posfilter="0" aria-pressed="false">Usaha</button>
+            <button type="button" data-posfilter="1" aria-pressed="false">Cadangan</button>
+            <button type="button" data-posfilter="2" aria-pressed="false">Pribadi</button>
+          </div>
+          <div id="posLedgerList"></div>
+        </div>
+      </section>
+
+      <!-- PAGE: MODAL PROTECTION -->
+      <section id="protection" class="view">
+        <div class="subpage-header">
+          <button class="back-btn" data-back>← Kembali</button>
+          <h2>Modal Protection</h2>
+        </div>
+        <div class="two-col-grid">
+          <div class="hero-card">
+            <span>Modal Kerja Saat Ini</span>
+            <div class="hero-balance" id="protectionBalance">Rp0</div>
+            <small>Batas aman minimum: <strong id="minimumLabel">Rp0</strong></small>
+          </div>
+          <div class="card">
+            <h3>Simulasi Penarikan Dana</h3>
+            <div class="form-group">
+              <label for="withdrawAmount">Nominal Rencana Penarikan (Rp)</label>
+              <input type="text" class="money" inputmode="numeric" id="withdrawAmount" value="0">
+            </div>
+            <div class="form-group">
+              <label for="withdrawWallet">Dompet Sumber</label>
+              <select id="withdrawWallet"></select>
+            </div>
+            <div class="form-group">
+              <label for="minimumCapital">Batas Minimum Modal Kerja (Rp)</label>
+              <input type="text" class="money" inputmode="numeric" id="minimumCapital" value="0">
+            </div>
+            <button id="simulateWithdrawBtn" class="btn btn-primary">Cek Dampak Penarikan</button>
+            <div id="withdrawResult" class="sim-result"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: WALLETS -->
+      <section id="wallets" class="view">
+        <div class="page-header">
+          <h2>Dompet</h2>
+        </div>
+        <div class="hero-card" style="margin-bottom: 20px;">
+          <div class="hero-top">
+            <span>👛 Total Saldo</span>
+            <span class="pill-glass">Semua Dompet</span>
+          </div>
+          <div class="hero-balance" id="walletTotal">Rp0</div>
+          <div class="hero-footer">
+            <div>
+              <small>Jumlah Dompet</small>
+              <strong id="walletCount">0</strong>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Daftar Dompet</h3>
+            <button type="button" class="btn btn-sm btn-primary" id="addWalletToggle">+ Tambah Dompet</button>
+          </div>
+          <div class="cat-add hidden" id="walletAdd" style="margin-bottom: 12px;">
+            <label for="walletName" style="font-size:13px;font-weight:600">Nama dompet baru</label>
+            <input id="walletName" class="wallet-add-input" type="text" maxlength="24" placeholder="Contoh: E-Wallet">
+            <p class="muted small-text">Pilih logo:</p>
+            <div class="icon-grid" id="walletIconGrid"></div>
+            <button type="button" class="btn btn-sm btn-outline" id="saveWalletBtn">Simpan Dompet</button>
+          </div>
+          <div id="walletList"></div>
+        </div>
+      </section>
+
+      <!-- PAGE: REPORTS -->
+      <section id="reports" class="view">
+        <div class="page-header">
+          <h2>Laporan Keuangan</h2>
+          <button id="exportCsvBtn" class="btn btn-sm btn-outline">Unduh CSV</button>
+        </div>
+        <div class="card">
+          <div class="rep-nav">
+            <button type="button" class="icon-btn" id="repPrev" aria-label="Bulan sebelumnya">‹</button>
+            <strong id="repMonthLabel">—</strong>
+            <button type="button" class="icon-btn" id="repNext" aria-label="Bulan berikutnya">›</button>
+          </div>
+          <div class="seg seg-2" id="repTabs">
+            <button type="button" data-reptab="expense" aria-pressed="true">Pengeluaran</button>
+            <button type="button" data-reptab="income" aria-pressed="false">Pemasukan</button>
+          </div>
+        </div>
+        <div class="two-col-grid">
+          <div class="card">
+            <h3 id="repTabTitle">Total Pengeluaran</h3>
+            <div class="rep-total" id="repTotal">Rp0</div>
+            <div class="progress-bar dual"><div id="reportBar" style="width: 0%"></div></div>
+            <p class="muted small-text" id="reportDescription">Belum ada transaksi pada periode ini.</p>
+            <div class="report-row"><span>Pemasukan</span><strong class="text-green" id="reportRevenue">Rp0</strong></div>
+            <div class="report-row"><span>Pengeluaran</span><strong class="text-red" id="reportExpense">Rp0</strong></div>
+            <hr>
+            <div class="report-row"><strong>Selisih (Pemasukan − Pengeluaran)</strong><strong id="reportProfit">Rp0</strong></div>
+            <p class="muted small-text hidden" id="repNote">Penarikan pribadi tidak dihitung sebagai biaya usaha.</p>
+          </div>
+          <div class="card">
+            <h3>Track Record Harian</h3>
+            <div class="chart-wrap" id="repLine"></div>
+            <div class="chart-legend">
+              <span><i id="legCur"></i><span id="legCurTxt">Bulan ini</span></span>
+              <span><i class="dash" id="legPrev"></i><span id="legPrevTxt">Bulan lalu</span></span>
+            </div>
+            <p class="muted small-text" id="repCompare"></p>
+          </div>
+        </div>
+        <div class="card">
+          <h3 id="repDonutTitle">Komposisi Pengeluaran</h3>
+          <div class="donut-wrap" id="repDonut"></div>
+          <div id="catBreakdown"></div>
+        </div>
+      </section>
+
+      <!-- PAGE: NOTIFICATIONS -->
+      <section id="notifications" class="view">
+        <div class="subpage-header">
+          <button class="back-btn" data-back>← Kembali</button>
+          <h2>Notifikasi</h2>
+        </div>
+        <div class="card" id="notifList">
+          <div class="tx-item">
+            <div class="tx-icon income">✓</div>
+            <div class="tx-info">
+              <strong>Sistem Siap Digunakan</strong>
+              <small>Catat transaksi pertama untuk mulai memantau kesehatan modal usaha.</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: PROFILE -->
+      <section id="profile" class="view">
+        <div class="page-header"><h2>Profil & Pengaturan</h2></div>
+        <div class="two-col-grid">
+          <div class="card center-text">
+            <div class="avatar-lg" id="profileInitial">R</div>
+            <h3 id="profileName">Pengguna</h3>
+            <p class="muted" id="profileEmail"></p>
+            <span class="pill pill-success" id="profileBizBadge">Usaha Saya</span>
+          </div>
+          <div class="card">
+            <h3>Informasi Usaha</h3>
+            <form id="editBusinessForm">
+              <div class="form-group">
+                <label for="editBiz">Nama Usaha</label>
+                <input id="editBiz" type="text" value="Usaha Saya" required>
+              </div>
+              <div class="form-group">
+                <label for="editCat">Kategori Usaha</label>
+                <select id="editCat">
+                  <option>Warung / Sembako</option><option>Kuliner & Minuman</option><option>Fashion & Retail</option><option>Jasa & Layanan</option><option>Lainnya</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+            </form>
+            <hr>
+            <button id="resetDataBtn" class="btn btn-outline btn-danger-text">Reset Data Simulasi</button>
+            <button id="logoutBtn" class="btn btn-danger">Keluar dari Akun</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pisahmodal_state_v1';
+
+    const ICONS = ['🛍️','🍔','☕','🛠️','📦','💡','👥','🏠','🚚','📣','🤲','❤️','🎁','📱','🧾','💳','🧰','🚗','📚','🌱','🧼','🔧','🎓','🐟'];
+    const DEFAULT_CATS = {
+      income: [
+        { name: 'Penjualan Produk', icon: '🛍️' }, { name: 'Pendapatan Jasa', icon: '🛠️' },
+        { name: 'Penjualan Online', icon: '📱' }, { name: 'Pesanan / Katering', icon: '🍱' },
+        { name: 'Pendapatan Lainnya', icon: '💰' }
+      ],
+      expense: [
+        { name: 'Harga Pokok / Stok', icon: '📦' }, { name: 'Biaya Operasional', icon: '💡' },
+        { name: 'Gaji / Upah', icon: '👥' }, { name: 'Sewa Tempat', icon: '🏠' },
+        { name: 'Transport & Antar', icon: '🚚' }, { name: 'Promosi & Iklan', icon: '📣' },
+        { name: 'Donasi / Sedekah', icon: '🤲' }, { name: 'Lainnya', icon: '🧾' }
+      ]
+    };
+
+    // Default State: semua data dimulai dari 0 (seperti pengguna baru)
+    const defaultState = {
+      isLoggedIn: false,
+      user: { name: 'Pengguna', email: '' },
+      business: { name: 'Usaha Saya', category: 'Lainnya' },
+      capital: 0,
+      wallets: [
+        { id: 'w1', name: 'Cash', icon: '💵', opening: 0 },
+        { id: 'w2', name: 'Dompet Simpanan', icon: '🐷', opening: 0 },
+        { id: 'w3', name: 'Rekening Bank', icon: '🏦', opening: 0 }
+      ],
+      transactions: [],
+      allocations: [],
+      labaSudahDialokasi: 0, // [BARU] laba yang sudah dikunci ke pos alokasi
+      posLedger: [], // [BARU] buku mutasi pos alokasi (satu-satunya sumber kebenaran saldo pos)
+      minCapital: 0,
+      categories: JSON.parse(JSON.stringify(DEFAULT_CATS))
+    };
+
+    // Data baru (kosong) untuk setiap sesi login/daftar
+    function freshState(user) {
+      const f = JSON.parse(JSON.stringify(defaultState));
+      f.user = { ...f.user, ...(user || {}) };
+      return f;
+    }
+    function nameFromEmail(email) {
+      const n = (email || '').split('@')[0].replace(/[._-]+/g, ' ').trim();
+      return n ? n.replace(/\b\w/g, (c) => c.toUpperCase()) : 'Pengguna';
+    }
+
+    let state = JSON.parse(JSON.stringify(defaultState));
+
+    // Kategori, kebiasaan, ringkasan
+    function catIcon(name, type) {
+      const c = [...state.categories.income, ...state.categories.expense].find((x) => x.name === name);
+      return c ? c.icon : name === 'Penarikan Pribadi' ? '💳' : type === 'income' ? '💰' : '🧾';
+    }
+    function renderCats(type) {
+      const box = document.getElementById('catGrid-' + type);
+      if (!box) return;
+      const list = state.categories[type];
+      if (!list.some((c) => c.name === selCat[type])) selCat[type] = list[0]?.name;
+      box.innerHTML = list.map((c) => `<button type="button" class="cat-chip" data-cat="${escapeHTML(c.name)}" aria-pressed="${c.name === selCat[type]}"><span class="ico">${c.icon}</span>${escapeHTML(c.name)}${c.custom ? `<span class="cat-del" role="button" aria-label="Hapus kategori" data-del="${escapeHTML(c.name)}">×</span>` : ''}</button>`).join('')
+        + '<button type="button" class="cat-chip add" data-addcat><span class="ico">＋</span>Kategori Baru</button>';
+      document.getElementById('iconGrid-' + type).innerHTML = ICONS.map((ic) => `<button type="button" data-icon="${ic}" aria-pressed="${ic === newIcon[type]}">${ic}</button>`).join('');
+    }
+    function getStreak() {
+      const days = new Set(state.transactions.map((t) => t.iso).filter(Boolean));
+      const d = new Date();
+      let n = 0;
+      if (!days.has(isoOf(d))) d.setDate(d.getDate() - 1);
+      while (days.has(isoOf(d))) { n++; d.setDate(d.getDate() - 1); }
+      return { n, days, doneToday: days.has(todayISO()) };
+    }
+    function celebrate(msg) { const { n } = getStreak(); return n > 1 ? `${msg} 🔥 ${n} hari berturut-turut!` : msg + ' 🎉'; }
+    function renderExtras(t) {
+      const { n, days, doneToday } = getStreak();
+      document.getElementById('streakTitle').textContent = `🔥 ${n} hari berturut-turut`;
+      document.getElementById('habitCta').classList.toggle('hidden', doneToday);
+      document.getElementById('habitMsg').textContent = doneToday ? 'Mantap! Hari ini sudah tercatat. Besok jaga rantainya ya.' : 'Cukup catat 1 transaksi hari ini untuk menjaga rantai.';
+      let dots = '';
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        dots += `<span class="${days.has(isoOf(d)) ? 'on' : ''}"><i>${days.has(isoOf(d)) ? '✓' : ''}</i>${d.toLocaleDateString('id-ID', { weekday: 'short' })}</span>`;
+      }
+      document.getElementById('habitDots').innerHTML = dots;
+      document.getElementById('walletMsg').textContent = t.profit >= 0
+        ? `Dompet bertambah ${formatRupiah(t.profit)} 🟢 (uang masuk lebih besar dari uang keluar)`
+        : `Dompet berkurang ${formatRupiah(-t.profit)} 🔴 (uang keluar lebih besar dari uang masuk)`;
+      renderCats('income'); renderCats('expense');
+    }
+
+    // Utility Functions
+    const fmtNum = (n) => String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const formatRupiah = (n) => (n < 0 ? '-Rp' : 'Rp') + fmtNum(n);
+    const parseMoney = (id) => Number(document.getElementById(id).value.replace(/\D/g, '')) || 0;
+    const pad = (n) => String(n).padStart(2, '0');
+    const isoOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const todayISO = () => isoOf(new Date());
+    const fmtDate = () => new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+
+    const selCat = { income: 'Penjualan Produk', expense: 'Harga Pokok / Stok' };
+    const newIcon = { income: '💰', expense: '🧾' };
+
+    const escapeHTML = (str) =>
+      String(str).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Fallback jika localStorage dibatasi di iframe
+      }
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+
+        const parsed = JSON.parse(saved);
+        if (!parsed || typeof parsed !== 'object') return;
+
+        state = {
+          ...state,
+          ...parsed,
+          user: { ...defaultState.user, ...(parsed.user || {}) },
+          business: { ...defaultState.business, ...(parsed.business || {}) },
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : defaultState.transactions,
+          allocations: Array.isArray(parsed.allocations) ? parsed.allocations : [],
+          categories: {
+            income: Array.isArray(parsed.categories?.income) ? parsed.categories.income : defaultState.categories.income,
+            expense: Array.isArray(parsed.categories?.expense) ? parsed.categories.expense : defaultState.categories.expense
+          }
+        };
+      } catch (e) {
+        console.warn('Data tersimpan tidak valid. Menggunakan data awal.', e);
+      }
+    }
+
+    // Navigation Controller
+    const mainPages = ['dashboard', 'transactions', 'wallets', 'allocation', 'reports', 'profile'];
+    let navStack = [];
+    let authStack = [];
+
+    function navigateAuth(sectionId, isBack = false) {
+      const cur = document.querySelector('.auth-card.active')?.id;
+      if (sectionId === 'splash') authStack = [];
+      else if (!isBack && cur && cur !== sectionId) authStack.push(cur);
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('authWrapper').classList.remove('hidden');
+      document.querySelectorAll('.auth-card').forEach((card) => card.classList.remove('active'));
+      document.getElementById(sectionId)?.classList.add('active');
+    }
+
+    function goBack() {
+      navigateApp(navStack.pop() || 'dashboard', { back: true });
+    }
+
+    function navigateApp(pageId, opts = {}) {
+      const current = document.querySelector('.view.active')?.id;
+      const shown = !document.getElementById('appShell').classList.contains('hidden');
+      if (mainPages.includes(pageId)) navStack = [];
+      else if (!opts.back && shown && current && current !== pageId) navStack.push(current);
+      document.getElementById('authWrapper').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+
+      document.querySelectorAll('.view').forEach((view) => view.classList.remove('active'));
+      document.getElementById(pageId)?.classList.add('active');
+
+      // Highlight active nav item
+      const activeNav = mainPages.includes(pageId) ? pageId : 'dashboard';
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.page === activeNav);
+      });
+
+      refreshUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ===== MULTI-DOMPET =====
+    const WALLET_ICONS = ['💵', '🏦', '👛', '💳', '🐷', '📱', '🏪', '🪙'];
+    let newWalletIcon = '👛';
+
+    function ws() {
+      if (!Array.isArray(state.wallets)) state.wallets = JSON.parse(JSON.stringify(defaultState.wallets));
+      return state.wallets;
+    }
+    const walletById = (id) => ws().find((w) => w.id === id);
+    function walletTxs(id) { return state.transactions.filter((t) => t.walletId === id); }
+    function walletBalance(w) {
+      return (w.opening || 0) + walletTxs(w.id).reduce((sum, t) => sum + (t.type === 'income' ? t.amount : -t.amount), 0);
+    }
+    const walletTotal = () => ws().reduce((sum, w) => sum + walletBalance(w), 0);
+    const walletBadge = (id) => {
+      const w = walletById(id);
+      return w ? `<span class="wallet-badge">${w.icon} ${escapeHTML(w.name)}</span>` : '';
+    };
+
+    function renderWalletSelects() {
+      ['income', 'expense', 'cair', 'withdraw'].forEach((type) => { // [DIUBAH] +cair, +withdraw
+        const sel = document.getElementById(type + 'Wallet');
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = ws().map((w) => `<option value="${w.id}">${w.icon} ${escapeHTML(w.name)} · ${formatRupiah(walletBalance(w))}</option>`).join('');
+        if (ws().some((w) => w.id === prev)) sel.value = prev;
+      });
+    }
+
+    function renderWallets() {
+      const total = walletTotal();
+      document.getElementById('walletTotal').textContent = formatRupiah(total);
+      document.getElementById('walletCount').textContent = ws().length;
+      document.getElementById('walletTotalHome').textContent = formatRupiah(total);
+      document.getElementById('walletSummaryHome').textContent = ws().map((w) => `${w.name}: ${formatRupiah(walletBalance(w))}`).join(' · ');
+      document.getElementById('walletList').innerHTML = ws().map((w) => {
+        const bal = walletBalance(w);
+        const n = walletTxs(w.id).length;
+        return `<div class="wallet-row">
+          <div class="wallet-ico">${w.icon}</div>
+          <div class="wallet-info"><strong>${escapeHTML(w.name)}</strong><small>${n} transaksi</small></div>
+          <div class="wallet-bal ${bal < 0 ? 'text-red' : ''}">${formatRupiah(bal)}</div>
+          <button type="button" class="wallet-del" data-wdel="${w.id}" aria-label="Hapus dompet ${escapeHTML(w.name)}">🗑</button>
+        </div>`;
+      }).join('') || '<p class="muted center-text" style="padding: 20px 0;">Belum ada dompet. Tambahkan dompet pertama Anda.</p>';
+      document.getElementById('walletIconGrid').innerHTML = WALLET_ICONS.map((ic) => `<button type="button" data-wicon="${ic}" aria-pressed="${ic === newWalletIcon}">${ic}</button>`).join('');
+    }
+
+    function saveWallet() {
+      const inp = document.getElementById('walletName');
+      const name = inp.value.trim();
+      if (!name) { showToast('Isi nama dompet dulu.', 'error'); return; }
+      if (ws().some((w) => w.name.toLowerCase() === name.toLowerCase())) { showToast('Nama dompet sudah ada.', 'error'); return; }
+      ws().push({ id: 'w' + Date.now(), name, icon: newWalletIcon, opening: 0 });
+      inp.value = '';
+      document.getElementById('walletAdd').classList.add('hidden');
+      saveState(); refreshUI();
+      showToast(`Dompet "${name}" ditambahkan ${newWalletIcon}`);
+    }
+
+    function deleteWallet(id) {
+      const w = walletById(id);
+      if (!w) return;
+      if (ws().length <= 1) { showToast('Minimal harus ada satu dompet.', 'error'); return; }
+      if (walletTxs(id).length > 0 || (w.opening || 0) !== 0) {
+        showToast('Dompet ini masih punya saldo/transaksi, tidak bisa dihapus.', 'error');
+        return;
+      }
+      if (!confirm(`Hapus dompet "${w.name}"?`)) return;
+      state.wallets = ws().filter((x) => x.id !== id);
+      saveState(); refreshUI();
+      showToast('Dompet berhasil dihapus', 'error');
+    }
+
+    // ===== LAPORAN KEUANGAN =====
+    const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const CAT_COLORS = ['#0d9468', '#2563eb', '#d97706', '#dc4c4c', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#475569'];
+    const reportView = { y: new Date().getFullYear(), m: new Date().getMonth(), tab: 'expense' };
+    function resetReportView() {
+      const n = new Date();
+      reportView.y = n.getFullYear(); reportView.m = n.getMonth(); reportView.tab = 'expense';
+    }
+
+    const isBizExpense = (t) => t.type === 'expense' && t.category !== 'Penarikan Pribadi';
+    const tabFilter = (tab) => (tab === 'income' ? (t) => t.type === 'income' : isBizExpense);
+    function monthTx(y, m) {
+      const pre = `${y}-${pad(m + 1)}-`;
+      return state.transactions.filter((t) => typeof t.iso === 'string' && t.iso.startsWith(pre));
+    }
+    const sumAmt = (list) => list.reduce((s, t) => s + t.amount, 0);
+
+    function fmtShort(n) {
+      n = Math.round(n);
+      const trim = (v) => String(+v.toFixed(1)).replace('.', ',');
+      if (n >= 1e9) return trim(n / 1e9) + ' M';
+      if (n >= 1e6) return trim(n / 1e6) + ' jt';
+      if (n >= 1e3) return trim(n / 1e3) + ' rb';
+      return String(n);
+    }
+
+    function dailyTotals(y, m, n, tab) {
+      const arr = new Array(n).fill(0);
+      monthTx(y, m).filter(tabFilter(tab)).forEach((t) => {
+        const d = Number(t.iso.slice(8, 10));
+        if (d >= 1 && d <= n) arr[d - 1] += t.amount;
+      });
+      return arr;
+    }
+
+    function lineChartSVG(y, m, tab) {
+      const color = tab === 'expense' ? 'var(--red)' : 'var(--green)';
+      const now = new Date();
+      const isCur = y === now.getFullYear() && m === now.getMonth();
+      const days = new Date(y, m + 1, 0).getDate();
+      const py = m === 0 ? y - 1 : y, pm = m === 0 ? 11 : m - 1;
+      const pdays = new Date(py, pm + 1, 0).getDate();
+      const cur = dailyTotals(y, m, days, tab).slice(0, isCur ? now.getDate() : days);
+      const prev = dailyTotals(py, pm, pdays, tab).slice(0, Math.min(pdays, days));
+
+      const max = Math.max(0, ...cur, ...prev);
+      let niceMax = 1;
+      if (max > 0) { const p = Math.pow(10, Math.floor(Math.log10(max))); niceMax = Math.ceil((max / p) * 2) / 2 * p; }
+
+      const W = 340, H = 190, L = 44, R = 12, T = 12, B = 26;
+      const pw = W - L - R, ph = H - T - B;
+      const x = (d) => (L + ((d - 1) / (days - 1)) * pw).toFixed(1);
+      const yy = (v) => (T + ph - (v / niceMax) * ph).toFixed(1);
+      const path = (arr) => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i + 1)} ${yy(v)}`).join(' ');
+      const txt = 'style="fill:var(--muted);font-size:10px"';
+
+      let grid = '';
+      [0, 0.5, 1].forEach((f) => {
+        const gy = (T + ph - f * ph).toFixed(1);
+        const label = max === 0 ? (f === 0 ? '0' : '') : fmtShort(niceMax * f);
+        grid += `<line x1="${L}" y1="${gy}" x2="${W - R}" y2="${gy}" style="stroke:var(--border)" stroke-width="1"/>`
+          + (label ? `<text x="${L - 6}" y="${(+gy + 3).toFixed(1)}" text-anchor="end" ${txt}>${label}</text>` : '');
+      });
+      let xl = '';
+      [...new Set([1, 8, 15, 22, days])].forEach((d) => {
+        xl += `<text x="${x(d)}" y="${H - 8}" text-anchor="middle" ${txt}>${d}</text>`;
+      });
+      const last = cur.length - 1;
+      return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik garis harian">
+        ${grid}${xl}
+        <path d="${path(prev)}" fill="none" style="stroke:var(--muted)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round" opacity="0.8"/>
+        <path d="${path(cur)}" fill="none" style="stroke:${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="${x(last + 1)}" cy="${yy(cur[last] || 0)}" r="4" style="fill:${color}"/>
+      </svg>`;
+    }
+
+    function donutSVG(cats, total) {
+      const R = 70, C = 2 * Math.PI * R;
+      let acc = 0, segs = '';
+      if (total > 0) {
+        cats.forEach((c) => {
+          const len = (c.value / total) * C;
+          segs += `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${c.color}" stroke-width="28" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}"/>`;
+          acc += len;
+        });
+      }
+      const amt = formatRupiah(total);
+      return `<svg viewBox="0 0 200 200" role="img" aria-label="Grafik donat kategori">
+        <circle cx="100" cy="100" r="${R}" fill="none" style="stroke:var(--border)" stroke-width="28"/>
+        <g transform="rotate(-90 100 100)">${segs}</g>
+        <text x="100" y="95" text-anchor="middle" style="fill:var(--muted);font-size:11px">Total</text>
+        <text x="100" y="115" text-anchor="middle" style="fill:var(--heading);font-size:${amt.length > 11 ? 13 : 16}px;font-weight:800">${amt}</text>
+      </svg>`;
+    }
+
+    function renderReport() {
+      const { y, m, tab } = reportView;
+      const now = new Date();
+      const isCur = y === now.getFullYear() && m === now.getMonth();
+      const monthName = `${MONTHS[m]} ${y}`;
+      const py = m === 0 ? y - 1 : y, pm = m === 0 ? 11 : m - 1;
+      const prevName = `${MONTHS[pm]} ${py}`;
+      const isExp = tab === 'expense';
+      const word = isExp ? 'Pengeluaran' : 'Pemasukan';
+
+      document.getElementById('repMonthLabel').textContent = monthName;
+      document.getElementById('repNext').disabled = isCur;
+      document.querySelectorAll('[data-reptab]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.reptab === tab));
+
+      const txs = monthTx(y, m);
+      const inc = sumAmt(txs.filter(tabFilter('income')));
+      const exp = sumAmt(txs.filter(tabFilter('expense')));
+      const total = isExp ? exp : inc;
+      const diff = inc - exp;
+
+      document.getElementById('repTabTitle').textContent = `Total ${word}`;
+      document.getElementById('repTotal').textContent = formatRupiah(total);
+      document.getElementById('reportRevenue').textContent = formatRupiah(inc);
+      document.getElementById('reportExpense').textContent = formatRupiah(exp);
+      const pe = document.getElementById('reportProfit');
+      pe.textContent = formatRupiah(diff);
+      pe.className = diff > 0 ? 'text-green' : diff < 0 ? 'text-red' : '';
+      const flow = inc + exp;
+      const bar = document.getElementById('reportBar');
+      bar.style.width = flow > 0 ? `${Math.round((inc / flow) * 100)}%` : '0%';
+      bar.parentElement.style.background = flow > 0 ? '' : 'var(--bg)';
+      document.getElementById('reportDescription').textContent = txs.length
+        ? `Komposisi: ${Math.round((inc / Math.max(1, flow)) * 100)}% Pemasukan & ${100 - Math.round((inc / Math.max(1, flow)) * 100)}% Pengeluaran dari ${txs.length} transaksi di ${monthName}.`
+        : `Belum ada transaksi pada ${monthName}.`;
+      document.getElementById('repNote').classList.toggle('hidden', !txs.some((t) => t.category === 'Penarikan Pribadi'));
+
+      // Grafik garis
+      document.getElementById('repLine').innerHTML = lineChartSVG(y, m, tab);
+      document.getElementById('legCur').style.borderTopColor = isExp ? 'var(--red)' : 'var(--green)';
+      document.getElementById('legPrev').style.borderTopColor = 'var(--muted)';
+      document.getElementById('legCurTxt').textContent = monthName;
+      document.getElementById('legPrevTxt').textContent = prevName;
+      const prevTotal = sumAmt(monthTx(py, pm).filter(tabFilter(tab)));
+      let cmp;
+      if (total === 0 && prevTotal === 0) cmp = 'Belum ada data untuk dibandingkan.';
+      else if (prevTotal === 0) cmp = `Belum ada data ${word.toLowerCase()} di ${prevName}.`;
+      else {
+        const pct = Math.round(((total - prevTotal) / prevTotal) * 100);
+        cmp = `${word} ${monthName}: ${formatRupiah(total)} · ${prevName}: ${formatRupiah(prevTotal)} (${pct === 0 ? 'sama' : (pct > 0 ? 'naik ' : 'turun ') + Math.abs(pct) + '%'}).`;
+      }
+      document.getElementById('repCompare').textContent = cmp;
+
+      // Donut & rincian kategori
+      const by = {};
+      txs.filter(tabFilter(tab)).forEach((t) => {
+        by[t.category] = by[t.category] || { value: 0, count: 0 };
+        by[t.category].value += t.amount; by[t.category].count++;
+      });
+      const cats = Object.entries(by).sort((a, b) => b[1].value - a[1].value)
+        .map(([name, d], i) => ({ name, value: d.value, count: d.count, color: CAT_COLORS[i % CAT_COLORS.length] }));
+      document.getElementById('repDonutTitle').textContent = `Komposisi ${word}`;
+      document.getElementById('repDonut').innerHTML = donutSVG(cats, total);
+      document.getElementById('catBreakdown').innerHTML = cats.map((c) => {
+        const pct = total > 0 ? (c.value / total) * 100 : 0;
+        return `<div class="cat-row">
+          <div class="cat-row-top">
+            <div class="cat-ico" style="background:color-mix(in srgb, ${c.color} 16%, var(--surface))">${catIcon(c.name, tab)}</div>
+            <div class="cat-meta"><strong>${escapeHTML(c.name)}</strong><small>${c.count} transaksi</small></div>
+            <div class="cat-amt">${formatRupiah(c.value)}<small>${Math.round(pct)}%</small></div>
+          </div>
+          <div class="cat-bar"><div style="width:${pct.toFixed(1)}%;background:${c.color}"></div></div>
+        </div>`;
+      }).join('') || `<p class="muted center-text" style="padding: 12px 0;">Belum ada ${word.toLowerCase()} pada periode ini.</p>`;
+    }
+
+    // Financial Calculations
+    function getTotals() {
+      const income = state.transactions
+        .filter((t) => t.type === 'income')
+        .reduce((sum, t) => sum + t.amount, 0);
+      const expense = state.transactions
+        .filter((t) => t.type === 'expense' && t.category !== 'Penarikan Pribadi')
+        .reduce((sum, t) => sum + t.amount, 0);
+      const withdrawn = state.transactions
+        .filter((t) => t.category === 'Penarikan Pribadi')
+        .reduce((sum, t) => sum + t.amount, 0);
+      const allocated = ensureAlloc().reduce((sum, a) => sum + a.amount, 0); // [DIUBAH] saldo pos = hasil jumlah mutasi
+      const cash = state.capital + income - expense - withdrawn;
+      const workingCapital = Math.max(0, cash - allocated);
+
+      return {
+        income,
+        expense,
+        profit: income - expense,
+        labaSudahDialokasi: state.labaSudahDialokasi || 0, // [BARU]
+        labaTersedia: Math.max(0, income - expense - (state.labaSudahDialokasi || 0)), // [BARU]
+        allocated,
+        cash,
+        workingCapital
+      };
+    }
+
+    // UI Renderer
+    function refreshUI() {
+      const t = getTotals();
+
+      // Header & Profile
+      document.getElementById('headerBizName').textContent = state.business.name;
+      document.getElementById('welcomeName').textContent = state.user.name;
+      document.getElementById('profileName').textContent = state.user.name;
+      document.getElementById('profileEmail').textContent = state.user.email;
+      document.getElementById('profileInitial').textContent = state.user.name.charAt(0).toUpperCase();
+      document.getElementById('profileBizBadge').textContent = `${state.business.name} • ${state.business.category}`;
+      if (document.activeElement.id !== 'editBiz') document.getElementById('editBiz').value = state.business.name;
+      if (document.activeElement.id !== 'editCat') document.getElementById('editCat').value = state.business.category;
+
+      // Dashboard Numbers
+      document.getElementById('cashBalance').textContent = formatRupiah(t.cash);
+      document.getElementById('initialCapitalDisplay').textContent = formatRupiah(state.capital);
+      document.getElementById('allocatedDisplay').textContent = formatRupiah(t.allocated);
+      document.getElementById('workingCapital').textContent = formatRupiah(t.workingCapital);
+      document.getElementById('netProfit').textContent = formatRupiah(t.profit);
+      document.getElementById('totalIncome').textContent = formatRupiah(t.income);
+      document.getElementById('totalExpense').textContent = formatRupiah(t.expense);
+
+      // Health Indicator
+      const healthRatio = Math.min(100, Math.round((t.workingCapital / Math.max(1, state.capital)) * 100));
+      document.getElementById('healthBar').style.width = `${healthRatio}%`;
+      const healthBadge = document.getElementById('healthBadge');
+      const healthDesc = document.getElementById('healthDesc');
+
+      if (t.workingCapital >= state.minCapital) {
+        healthBadge.className = 'pill pill-success';
+        healthBadge.textContent = 'Aman';
+        healthDesc.textContent = `Modal kerja terjaga di atas batas minimum (${formatRupiah(state.minCapital)}).`;
+      } else {
+        healthBadge.className = 'pill pill-danger';
+        healthBadge.textContent = 'Waspada';
+        healthDesc.textContent = `Modal kerja berada di bawah batas aman minimum (${formatRupiah(state.minCapital)})!`;
+      }
+
+      // Dompet & Laporan
+      renderWalletSelects();
+      renderWallets();
+      renderReport();
+
+      // Allocation & Protection Pages
+      document.getElementById('allocationProfit').textContent = formatRupiah(t.labaTersedia); // [DIUBAH]
+      document.getElementById('protectionBalance').textContent = formatRupiah(t.workingCapital);
+      document.getElementById('minimumLabel').textContent = formatRupiah(state.minCapital);
+
+      updateAllocationPreview();
+      renderAllocPos(); // [BARU]
+      renderTransactions();
+      renderExtras(t);
+    }
+
+    function createTransactionHTML(tx) {
+      const isIncome = tx.type === 'income';
+      return `
+        <div class="tx-item clickable" role="button" tabindex="0" onclick="openDetail(${tx.id})" onkeydown="if(event.key==='Enter')openDetail(${tx.id})">
+          <div class="tx-icon ${isIncome ? 'income' : 'expense'}">${catIcon(tx.category, tx.type)}</div>
+          <div class="tx-info">
+            <strong>${escapeHTML(tx.name)}</strong>
+            <small>${escapeHTML(tx.category)} • ${tx.date} ${walletBadge(tx.walletId)}</small>
+          </div>
+          <div class="tx-amount ${isIncome ? 'text-green' : 'text-red'}">
+            ${isIncome ? '+' : '-'}${formatRupiah(tx.amount)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTransactions() {
+      const query = (document.getElementById('searchTx')?.value || '').toLowerCase();
+      const typeFilter = document.getElementById('filterType')?.value || 'all';
+
+      const filtered = state.transactions.filter((t) => {
+        const matchText = t.name.toLowerCase().includes(query) || t.category.toLowerCase().includes(query);
+        const matchType = typeFilter === 'all' || t.type === typeFilter;
+        return matchText && matchType;
+      });
+
+      const emptyHTML = '<p class="muted center-text" style="padding: 20px 0;">Belum ada transaksi yang sesuai.</p>';
+      document.getElementById('transactionList').innerHTML = filtered.map(createTransactionHTML).join('') || emptyHTML;
+      document.getElementById('recentTransactions').innerHTML =
+        state.transactions.slice(0, 4).map(createTransactionHTML).join('') || emptyHTML;
+    }
+
+    // Transaction Actions
+    window.openDetail = function (id) {
+      const tx = state.transactions.find((t) => t.id === id);
+      if (!tx) return;
+      const isIncome = tx.type === 'income';
+
+      document.getElementById('detailContent').innerHTML = `
+        <span class="pill ${isIncome ? 'pill-success' : 'pill-danger'}">${isIncome ? 'Uang Masuk (Aset)' : 'Uang Keluar (Liabilitas)'}</span>
+        <h2 style="margin-top: 12px;">${catIcon(tx.category, tx.type)} ${escapeHTML(tx.name)}</h2>
+        <div class="hero-balance ${isIncome ? 'text-green' : 'text-red'}" style="font-size: 28px;">
+          ${isIncome ? '+' : '-'}${formatRupiah(tx.amount)}
+        </div>
+        <hr>
+        <div class="report-row"><span>Kategori</span><strong>${escapeHTML(tx.category)}</strong></div>
+        <div class="report-row"><span>Tanggal</span><strong>${tx.date}</strong></div>
+        ${walletById(tx.walletId) ? `<div class="report-row"><span>Dompet</span><strong>${walletBadge(tx.walletId).replace('margin-left', 'margin-left')}</strong></div>` : ''}
+        <div style="margin-top: 20px;">
+          <button class="btn btn-danger" onclick="deleteTransaction(${tx.id})">Hapus Transaksi</button>
+        </div>
+      `;
+      navigateApp('detail');
+    };
+
+    window.deleteTransaction = function (id) {
+      const delTx = state.transactions.find((t) => t.id === id); // [DIUBAH] dipindah ke atas
+      // [BARU] Cegah laba yang sudah dialokasikan menjadi melebihi laba riil
+      if (delTx && delTx.type === 'income' && getTotals().profit - delTx.amount < (state.labaSudahDialokasi || 0)) {
+        showToast('Pemasukan ini sudah menjadi dasar alokasi laba, tidak bisa dihapus.', 'error');
+        return;
+      }
+      if (!confirm('Hapus transaksi ini?')) return;
+      if (delTx && delTx.category === 'Penarikan Pribadi') posMutasi(2, delTx.amount, 'batal', 'Pembatalan penarikan pribadi', { walletId: delTx.walletId, txId: delTx.id }); // [DIUBAH] tercatat, bukan diam-diam
+      state.transactions = state.transactions.filter((t) => t.id !== id);
+      saveState();
+      showToast('Transaksi berhasil dihapus', 'error');
+      navigateApp('transactions');
+    };
+
+    // [BARU] Pos alokasi: 3 pos, saldo = sisa jatah yang belum terpakai
+    const ALLOC_NAMES = ['Pengembangan Usaha', 'Dana Cadangan Darurat', 'Kebutuhan Pribadi Pemilik'];
+    const POS_STYLE = [ // [BARU] identitas visual tiap kantong
+      { icon: '🌱', color: '#0d9468', short: 'Usaha' },
+      { icon: '🛡️', color: '#2563eb', short: 'Cadangan' },
+      { icon: '👤', color: '#d97706', short: 'Pribadi' }
+    ];
+    let posFilter = 'all'; // [BARU]
+
+    // [DIUBAH] saldo pos TIDAK disimpan terpisah; selalu dihitung dari jumlah mutasi (anti selisih)
+    function ensureAlloc() {
+      if (!Array.isArray(state.posLedger)) state.posLedger = [];
+      state.allocations = ALLOC_NAMES.map((name, i) => ({
+        name,
+        amount: state.posLedger.reduce((sum, e) => (e.pos === i ? sum + e.amount : sum), 0)
+      }));
+      return state.allocations;
+    }
+
+    // [BARU] satu-satunya pintu masuk perubahan saldo pos: mencatat mutasi + tanggal + saldo setelahnya
+    function posMutasi(pos, delta, type, note, extra = {}) {
+      if (!delta) return;
+      const now = extra.now || new Date();
+      state.posLedger.unshift({
+        id: `${now.getTime()}-${pos}-${type}`,
+        ts: now.getTime(),
+        iso: isoOf(now),
+        date: now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
+        time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+        pos, type, amount: delta,
+        saldoSetelah: ensureAlloc()[pos].amount + delta,
+        note,
+        walletId: extra.walletId || null,
+        txId: extra.txId || null,
+        tujuan: extra.tujuan || null // [BARU] 'modal' = dipindah ke modal kerja
+      });
+    }
+
+    function renderAllocPos() {
+      const pos = ensureAlloc();
+      const totalPos = pos.reduce((sum, a) => sum + a.amount, 0);
+      document.getElementById('allocPosList').innerHTML = `<div class="pocket-grid">${pos.map((a, i) => `
+        <div class="pocket">
+          <div class="cat-ico" style="background:color-mix(in srgb, ${POS_STYLE[i].color} 16%, var(--surface))">${POS_STYLE[i].icon}</div>
+          <span class="stat-label">${escapeHTML(a.name)}</span>
+          <strong class="pocket-val">${formatRupiah(a.amount)}</strong>
+          <div class="cat-bar"><div style="width:${totalPos > 0 ? ((a.amount / totalPos) * 100).toFixed(1) : 0}%;background:${POS_STYLE[i].color}"></div></div>
+        </div>`).join('')}</div>`
+        + `<p class="muted small-text">Laba sudah dialokasikan: ${formatRupiah(state.labaSudahDialokasi || 0)}</p>`;
+
+      // Mutasi kronologis (terbaru di atas), dikelompokkan per tanggal
+      document.querySelectorAll('[data-posfilter]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.posfilter === String(posFilter)));
+      const rows = state.posLedger
+        .filter((e) => posFilter === 'all' || e.pos === Number(posFilter))
+        .slice().sort((a, b) => (b.ts - a.ts) || (a.pos - b.pos));
+      let html = '', lastDay = '';
+      rows.forEach((e) => {
+        if (e.iso !== lastDay) {
+          lastDay = e.iso;
+          html += `<div class="mut-date">${e.iso === todayISO() ? 'Hari ini · ' : ''}${e.date}</div>`;
+        }
+        const plus = e.amount > 0;
+        html += `<div class="tx-item">
+          <div class="tx-icon ${plus ? 'income' : 'expense'}">${POS_STYLE[e.pos].icon}</div>
+          <div class="tx-info">
+            <strong>${escapeHTML(e.note)}</strong>
+            <small>${e.time} • ${POS_STYLE[e.pos].short} • Saldo ${formatRupiah(e.saldoSetelah)} ${e.walletId ? walletBadge(e.walletId) : ''}${e.tujuan === 'modal' ? '<span class="wallet-badge">🏭 Modal Kerja</span>' : ''}</small>
+          </div>
+          <div class="tx-amount ${plus ? 'text-green' : 'text-red'}">${plus ? '+' : '-'}${formatRupiah(Math.abs(e.amount))}</div>
+        </div>`;
+      });
+      document.getElementById('posLedgerList').innerHTML = html
+        || '<p class="muted center-text" style="padding: 20px 0;">Belum ada mutasi. Terapkan alokasi laba untuk memulai.</p>';
+
+      // [BARU] dropdown pos yang dicairkan (pilihan dipertahankan antar render)
+      const cp = document.getElementById('cairPos');
+      const prevPos = cp.value || '2';
+      cp.innerHTML = pos.map((a, i) => `<option value="${i}">${POS_STYLE[i].icon} ${escapeHTML(a.name)} · ${formatRupiah(a.amount)}</option>`).join('');
+      cp.value = prevPos;
+      syncCairForm();
+    }
+
+    // [BARU] Sesuaikan form pencairan dengan pos yang dipilih
+    function syncCairForm() {
+      const sel = document.getElementById('cairPos');
+      if (!sel) return;
+      const pribadi = Number(sel.value) === 2;
+      document.getElementById('cairTitle').textContent = pribadi ? 'Cairkan Jatah Pribadi' : 'Cairkan Dana Usaha';
+      document.getElementById('cairHint').textContent = pribadi
+        ? 'Uang diambil dari dompet pilihan Anda, tercatat sebagai Penarikan Pribadi (Prive), dan tidak mengurangi laba bersih usaha.'
+        : 'Dana dipindahkan dari pos ke modal kerja. Uang tetap berada di dompet usaha, jadi saldo dompet tidak berubah. Catat pemakaiannya lewat Uang Keluar.';
+      document.getElementById('cairWalletGroup').classList.toggle('hidden', !pribadi);
+      document.getElementById('cairBtn').textContent = pribadi ? 'Cairkan Jatah Pribadi' : 'Cairkan ke Modal Kerja';
+    }
+
+    // Smart Allocation Logic
+    function handleSliderChange(changedIdx) {
+      const others = [1, 2, 3].filter((x) => x !== changedIdx);
+      const changedVal = Number(document.getElementById(`s${changedIdx}`).value);
+      const remaining = 100 - changedVal;
+
+      const val1 = Number(document.getElementById(`s${others[0]}`).value);
+      const val2 = Number(document.getElementById(`s${others[1]}`).value);
+      const sumOthers = val1 + val2;
+
+      if (sumOthers > 0) {
+        const newVal1 = Math.round((remaining * val1) / sumOthers);
+        document.getElementById(`s${others[0]}`).value = newVal1;
+        document.getElementById(`s${others[1]}`).value = remaining - newVal1;
+      } else {
+        document.getElementById(`s${others[0]}`).value = remaining;
+        document.getElementById(`s${others[1]}`).value = 0;
+      }
+      updateAllocationPreview();
+    }
+
+    function updateAllocationPreview() {
+      const vals = [1, 2, 3].map((i) => Number(document.getElementById(`s${i}`).value));
+      vals.forEach((v, i) => {
+        document.getElementById(`v${i + 1}`).textContent = `${v}%`;
+      });
+
+      const total = vals.reduce((a, b) => a + b, 0);
+      document.getElementById('totalPercent').textContent = `${total}%`;
+
+      const availableProfit = getTotals().labaTersedia; // [DIUBAH]
+      const labels = ['Pengembangan Usaha', 'Dana Cadangan Darurat', 'Kebutuhan Pribadi'];
+
+      document.getElementById('allocationAmounts').innerHTML = labels
+        .map(
+          (label, i) => `
+          <div class="report-row">
+            <span class="muted">${label}</span>
+            <strong>${formatRupiah((availableProfit * vals[i]) / 100)}</strong>
+          </div>`
+        )
+        .join('');
+    }
+
+    // Event Listeners Setup
+    function bindEvents() {
+      // Auth navigation buttons
+      document.querySelectorAll('[data-goto]').forEach((btn) => {
+        btn.addEventListener('click', () => navigateAuth(btn.dataset.goto));
+      });
+
+      // App navigation buttons
+      document.querySelectorAll('[data-page]').forEach((btn) => {
+        btn.addEventListener('click', () => navigateApp(btn.dataset.page));
+      });
+
+      // Nominal berformat titik + tombol nominal cepat
+      document.addEventListener('input', (e) => {
+        if (!e.target.classList?.contains('money')) return;
+        e.target.value = fmtNum(Number(e.target.value.replace(/\D/g, '')) || 0).replace(/^0$/, '');
+      });
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('.amt-chips button');
+        if (!b) return;
+        const inp = document.getElementById(b.parentElement.dataset.for);
+        inp.value = fmtNum((Number(inp.value.replace(/\D/g, '')) || 0) + Number(b.dataset.v));
+      });
+
+      // Kategori: pilih, tambah (dengan logo), hapus
+      const saveCat = (type) => {
+        const inp = document.getElementById('catName-' + type);
+        const name = inp.value.trim();
+        if (!name) { showToast('Isi nama kategori dulu.', 'error'); return; }
+        if (state.categories[type].some((c) => c.name.toLowerCase() === name.toLowerCase())) { showToast('Nama kategori sudah ada.', 'error'); return; }
+        state.categories[type].push({ name, icon: newIcon[type], custom: true });
+        selCat[type] = name; inp.value = '';
+        document.getElementById('catAdd-' + type).classList.add('hidden');
+        saveState(); renderCats(type); showToast(`Kategori "${name}" ditambahkan ${newIcon[type]}`);
+      };
+      document.addEventListener('click', (e) => {
+        const wrap = e.target.closest('[data-cattype]');
+        if (!wrap) return;
+        const type = wrap.dataset.cattype;
+        const del = e.target.closest('[data-del]');
+        if (del) {
+          if (confirm('Hapus kategori ini?')) { state.categories[type] = state.categories[type].filter((c) => c.name !== del.dataset.del); saveState(); renderCats(type); }
+        } else if (e.target.closest('[data-addcat]')) document.getElementById('catAdd-' + type).classList.toggle('hidden');
+        else if (e.target.closest('[data-cat]')) { selCat[type] = e.target.closest('[data-cat]').dataset.cat; renderCats(type); }
+        else if (e.target.closest('[data-icon]')) { newIcon[type] = e.target.closest('[data-icon]').dataset.icon; renderCats(type); }
+        else if (e.target.closest('[data-savecat]')) saveCat(type);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target.dataset?.catname !== undefined) { e.preventDefault(); saveCat(e.target.closest('[data-cattype]').dataset.cattype); }
+      });
+
+      // Dompet
+      document.getElementById('addWalletToggle').addEventListener('click', () => {
+        document.getElementById('walletAdd').classList.toggle('hidden');
+      });
+      document.getElementById('saveWalletBtn').addEventListener('click', saveWallet);
+      document.getElementById('walletName').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); saveWallet(); }
+      });
+      document.addEventListener('click', (e) => {
+        const ic = e.target.closest('[data-wicon]');
+        if (ic) { newWalletIcon = ic.dataset.wicon; renderWallets(); return; }
+        const del = e.target.closest('[data-wdel]');
+        if (del) deleteWallet(del.dataset.wdel);
+      });
+
+      // Laporan: tab & periode
+      document.querySelectorAll('[data-reptab]').forEach((b) =>
+        b.addEventListener('click', () => { reportView.tab = b.dataset.reptab; renderReport(); })
+      );
+      document.getElementById('repPrev').addEventListener('click', () => {
+        reportView.m--; if (reportView.m < 0) { reportView.m = 11; reportView.y--; }
+        renderReport();
+      });
+      document.getElementById('repNext').addEventListener('click', () => {
+        const n = new Date();
+        if (reportView.y === n.getFullYear() && reportView.m === n.getMonth()) return;
+        reportView.m++; if (reportView.m > 11) { reportView.m = 0; reportView.y++; }
+        renderReport();
+      });
+
+      // Tombol kembali
+      document.querySelectorAll('[data-back]').forEach((btn) => btn.addEventListener('click', goBack));
+      document.querySelectorAll('[data-auth-back]').forEach((btn) =>
+        btn.addEventListener('click', () => navigateAuth(authStack.pop() || 'splash', true))
+      );
+
+      // Menu mode & tema
+      const menu = document.getElementById('themeMenu');
+      const setMenu = (open) => {
+        menu.classList.toggle('hidden', !open);
+        document.querySelectorAll('.menu-trigger').forEach((b) => b.setAttribute('aria-expanded', open));
+      };
+      document.querySelectorAll('.menu-trigger').forEach((b) =>
+        b.addEventListener('click', (e) => { e.stopPropagation(); setMenu(menu.classList.contains('hidden')); })
+      );
+      document.addEventListener('click', (e) => { if (!menu.contains(e.target)) setMenu(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+      const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} applyPrefs(); };
+      document.querySelectorAll('#modeSeg button').forEach((b) =>
+        b.addEventListener('click', () => { prefs.mode = b.dataset.mode; savePrefs(); })
+      );
+      document.querySelectorAll('#themeSwatches button').forEach((b) =>
+        b.addEventListener('click', () => { prefs.theme = b.dataset.theme; savePrefs(); showToast('Tema diganti: ' + b.textContent.trim()); })
+      );
+      darkMQ.addEventListener('change', applyPrefs);
+      applyPrefs();
+
+      // Auth Forms
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        state = freshState({ name: nameFromEmail(email), email });
+        resetReportView();
+        state.isLoggedIn = true;
+        saveState();
+        showToast('Berhasil masuk ke akun!');
+        navigateApp('dashboard');
+      });
+
+      document.getElementById('registerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        resetReportView();
+        state = freshState({
+          name: document.getElementById('regName').value.trim(),
+          email: document.getElementById('regEmail').value.trim()
+        });
+        navigateAuth('otp');
+      });
+
+      document.getElementById('otpForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (document.getElementById('otpCode').value !== '123456') {
+          showToast('Kode OTP salah. Gunakan 123456.', 'error');
+          return;
+        }
+        navigateAuth('setup');
+      });
+
+      document.getElementById('forgotForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        showToast('Tautan pemulihan simulasi telah dikirim ke email.');
+        navigateAuth('login');
+      });
+
+      document.getElementById('setupForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.business.name = document.getElementById('bizName').value.trim();
+        state.business.category = document.getElementById('bizCategory').value;
+        state.capital = parseMoney('capitalInput');
+        ws().forEach((w) => { w.opening = 0; });
+        if (ws()[0]) ws()[0].opening = state.capital;
+        state.isLoggedIn = true;
+        saveState();
+        showToast('Profil usaha berhasil disimpan!');
+        navigateApp('dashboard');
+      });
+
+      // Income & Expense Forms
+      document.getElementById('incomeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!parseMoney('incomeAmount')) { showToast('Isi nominalnya dulu ya.', 'error'); return; }
+        if (!walletById(document.getElementById('incomeWallet').value)) { showToast('Pilih dompetnya dulu ya.', 'error'); return; }
+        state.transactions.unshift({
+          id: Date.now(),
+          name: document.getElementById('incomeName').value.trim(),
+          amount: parseMoney('incomeAmount'),
+          category: selCat.income,
+          walletId: document.getElementById('incomeWallet').value,
+          type: 'income',
+          date: fmtDate(), iso: todayISO()
+        });
+        e.target.reset();
+        saveState();
+        showToast(celebrate('Uang masuk tercatat!'));
+        navigateApp('transactions');
+      });
+
+      document.getElementById('expenseForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!parseMoney('expenseAmount')) { showToast('Isi nominalnya dulu ya.', 'error'); return; }
+        if (!walletById(document.getElementById('expenseWallet').value)) { showToast('Pilih dompetnya dulu ya.', 'error'); return; }
+        state.transactions.unshift({
+          id: Date.now(),
+          name: document.getElementById('expenseName').value.trim(),
+          amount: parseMoney('expenseAmount'),
+          category: selCat.expense,
+          walletId: document.getElementById('expenseWallet').value,
+          type: 'expense',
+          date: fmtDate(), iso: todayISO()
+        });
+        e.target.reset();
+        saveState();
+        showToast(celebrate('Uang keluar tercatat!'));
+        navigateApp('transactions');
+      });
+
+      // Search & Filter
+      document.getElementById('searchTx').addEventListener('input', renderTransactions);
+      document.getElementById('filterType').addEventListener('change', renderTransactions);
+
+      // Allocation Sliders & Confirm
+      [1, 2, 3].forEach((i) => {
+        document.getElementById(`s${i}`).addEventListener('input', () => handleSliderChange(i));
+      });
+
+      document.getElementById('confirmAllocBtn').addEventListener('click', () => {
+        const profit = getTotals().labaTersedia; // [DIUBAH] hanya laba yang belum dialokasikan
+        if (profit <= 0) {
+          showToast('Belum ada laba baru yang tersedia untuk dialokasikan.', 'error');
+          return;
+        }
+        const vals = [1, 2, 3].map((i) => Number(document.getElementById(`s${i}`).value));
+        if (vals.reduce((x, y) => x + y, 0) !== 100) { // [BARU] total wajib 100%
+          showToast('Total persentase harus tepat 100%.', 'error');
+          return;
+        }
+        // [DIUBAH] jatah ditambahkan ke saldo pos (bukan ditimpa); sisa pembulatan masuk pos terakhir
+        const add0 = Math.round((profit * vals[0]) / 100);
+        const add1 = Math.round((profit * vals[1]) / 100);
+        const adds = [add0, add1, profit - add0 - add1];
+        const now = new Date(); // [BARU] satu cap waktu untuk seluruh pembagian
+        adds.forEach((amt, i) => posMutasi(i, amt, 'alokasi', `Alokasi ${vals[i]}% dari laba ${formatRupiah(profit)}`, { now })); // [DIUBAH] dicatat sebagai mutasi
+        state.labaSudahDialokasi = (state.labaSudahDialokasi || 0) + profit; // [BARU] kunci laba
+        saveState();
+        showToast('Alokasi laba berhasil diterapkan!');
+        navigateApp('dashboard');
+      });
+
+      // Modal Protection Simulation
+      document.getElementById('simulateWithdrawBtn').addEventListener('click', () => {
+        const amount = parseMoney('withdrawAmount');
+        const minCap = parseMoney('minimumCapital');
+        state.minCapital = minCap;
+        saveState();
+
+        const resultEl = document.getElementById('withdrawResult');
+        const posPribadi = ensureAlloc()[2].amount; // [DIUBAH] batas = saldo pos pribadi, bukan modal kerja
+        const wal = walletById(document.getElementById('withdrawWallet').value);
+        const remaining = getTotals().cash - amount; // [DIUBAH] sisa kas usaha setelah penarikan
+
+        if (amount <= 0) {
+          resultEl.innerHTML = `<div class="alert-box warn">Nominal penarikan tidak valid.</div>`;
+          return;
+        }
+        if (amount > posPribadi) {
+          resultEl.innerHTML = `<div class="alert-box warn">Nominal melebihi saldo pos Kebutuhan Pribadi Pemilik (${formatRupiah(posPribadi)}).</div>`;
+          return;
+        }
+        if (!wal || amount > walletBalance(wal)) {
+          resultEl.innerHTML = `<div class="alert-box warn">Nominal melebihi saldo dompet yang dipilih${wal ? ` (${formatRupiah(walletBalance(wal))})` : ''}.</div>`;
+          return;
+        }
+
+        if (remaining < minCap) {
+          resultEl.innerHTML = `
+            <div class="alert-box warn">
+              <strong>⚠ Peringatan Keamanan Modal</strong><br>
+              Sisa kas usaha akan menjadi <strong>${formatRupiah(remaining)}</strong> (di bawah batas aman ${formatRupiah(minCap)}).
+              <button class="btn btn-outline" style="margin-top: 12px;" onclick="executeWithdrawal(${amount})">Tetap Lanjutkan</button>
+            </div>`;
+        } else {
+          resultEl.innerHTML = `
+            <div class="alert-box safe">
+              <strong>✓ Penarikan Aman Dilakukan</strong><br>
+              Sisa kas usaha setelah penarikan adalah <strong>${formatRupiah(remaining)}</strong>, masih di atas batas aman.
+              <button class="btn btn-primary" style="margin-top: 12px;" onclick="executeWithdrawal(${amount})">Catat Penarikan Ini</button>
+            </div>`;
+        }
+      });
+
+      // [BARU] Filter mutasi pos
+      document.querySelectorAll('[data-posfilter]').forEach((b) =>
+        b.addEventListener('click', () => { posFilter = b.dataset.posfilter; renderAllocPos(); })
+      );
+
+      // [BARU] Cairkan jatah pribadi dari halaman Smart Allocation
+      document.getElementById('cairBtn').addEventListener('click', () => {
+        const pos = Number(document.getElementById('cairPos').value); // [DIUBAH] sesuai pos terpilih
+        const amount = parseMoney('cairAmount');
+        const ok = pos === 2
+          ? cairkanJatahPribadi(amount, document.getElementById('cairWallet').value)
+          : cairkanDanaUsaha(pos, amount);
+        if (ok) document.getElementById('cairAmount').value = '';
+      });
+      // [BARU]
+      document.getElementById('cairPos').addEventListener('change', syncCairForm);
+      document.getElementById('cairAllBtn').addEventListener('click', () => {
+        const saldo = ensureAlloc()[Number(document.getElementById('cairPos').value)].amount;
+        document.getElementById('cairAmount').value = saldo > 0 ? fmtNum(saldo) : '';
+      });
+
+      // Export CSV
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        if (state.transactions.length === 0) {
+          showToast('Tidak ada data transaksi untuk diekspor.', 'error');
+          return;
+        }
+        const rows = [
+          ['Tanggal', 'Keterangan', 'Jenis', 'Kategori', 'Nominal'],
+          ...state.transactions.map((t) => [t.date, t.name, t.type === 'income' ? 'Pemasukan' : 'Pengeluaran', t.category, t.amount])
+        ];
+        const csv = rows.map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(',')).join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `laporan-${state.business.name.toLowerCase().replace(/\s+/g, '-')}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Laporan CSV berhasil diunduh!');
+      });
+
+      // Edit Business Profile
+      document.getElementById('editBusinessForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.business.name = document.getElementById('editBiz').value.trim();
+        state.business.category = document.getElementById('editCat').value.trim();
+        saveState();
+        refreshUI();
+        showToast('Profil usaha berhasil diperbarui!');
+      });
+
+      // Reset & Logout
+      document.getElementById('resetDataBtn').addEventListener('click', () => {
+        if (!confirm('Kembalikan semua data simulasi ke awal?')) return;
+        localStorage.removeItem(STORAGE_KEY);
+        state = JSON.parse(JSON.stringify(defaultState));
+        resetReportView();
+        refreshUI();
+        showToast('Data simulasi dikembalikan ke awal.');
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        state.isLoggedIn = false;
+        saveState();
+        navigateAuth('splash');
+        showToast('Anda telah keluar dari akun.');
+      });
+    }
+
+    // [BARU] Fungsi inti pencairan jatah pribadi (dipakai Smart Allocation & Modal Protection)
+    function cairkanJatahPribadi(amount, walletId) {
+      const w = walletById(walletId);
+      const posPribadi = ensureAlloc()[2];
+      if (!w) { showToast('Pilih dompet sumber dulu.', 'error'); return false; }
+      if (amount <= 0) { showToast('Isi nominal penarikan dulu.', 'error'); return false; }
+      // Blokir
+      if (amount > posPribadi.amount) {
+        showToast(`Melebihi saldo pos Kebutuhan Pribadi Pemilik (${formatRupiah(posPribadi.amount)}).`, 'error');
+        return false;
+      }
+      if (amount > walletBalance(w)) {
+        showToast(`Melebihi saldo dompet ${w.name} (${formatRupiah(walletBalance(w))}).`, 'error');
+        return false;
+      }
+      // Konfirmasi Modal Protection
+      const remaining = getTotals().cash - amount;
+      if (remaining < state.minCapital) {
+        const ok = confirm(`⚠ Peringatan Modal Protection\n\nSisa kas usaha akan menjadi ${formatRupiah(remaining)}, di bawah batas aman minimum ${formatRupiah(state.minCapital)}.\n\nTetap lanjutkan penarikan?`);
+        if (!ok) return false;
+      }
+      // Eksekusi: kurangi pos pribadi + saldo dompet (lewat transaksi), laba bersih tidak berubah
+      const txId = Date.now(); // [BARU]
+      posMutasi(2, -amount, 'cair', 'Pencairan jatah pribadi (Prive)', { walletId: w.id, txId }); // [DIUBAH] mutasi pos pribadi
+      state.transactions.unshift({
+        id: txId,
+        name: 'Penarikan Pribadi (Prive)',
+        amount,
+        category: 'Penarikan Pribadi',
+        walletId: w.id,
+        type: 'expense',
+        date: fmtDate(), iso: todayISO()
+      });
+      saveState();
+      document.getElementById('withdrawResult').innerHTML = '';
+      showToast('Jatah pribadi berhasil dicairkan dan dicatat ke riwayat!');
+      navigateApp('dashboard');
+      return true;
+    }
+
+    // [BARU] Cairkan Pengembangan Usaha / Dana Cadangan Darurat -> modal kerja (kas tidak keluar dari dompet)
+    function cairkanDanaUsaha(pos, amount) {
+      const p = ensureAlloc()[pos];
+      if (!p) return false;
+      if (amount <= 0) { showToast('Isi nominal pencairan dulu.', 'error'); return false; }
+      if (amount > p.amount) {
+        showToast(`Melebihi saldo pos ${p.name} (${formatRupiah(p.amount)}).`, 'error');
+        return false;
+      }
+      if (pos === 1 && !confirm(`⚠ Dana Cadangan Darurat\n\nDana ini disiapkan untuk keadaan darurat. Setelah pencairan, saldo cadangan tinggal ${formatRupiah(p.amount - amount)}.\n\nTetap cairkan ${formatRupiah(amount)} ke modal kerja?`)) return false;
+      posMutasi(pos, -amount, 'cair', `Pencairan ${p.name} ke modal kerja`, { tujuan: 'modal' });
+      saveState();
+      showToast(`${formatRupiah(amount)} dari ${p.name} masuk ke modal kerja (kini ${formatRupiah(getTotals().workingCapital)}).`);
+      navigateApp('dashboard');
+      return true;
+    }
+
+    // Global helper for inline button inside dynamic alert
+    window.executeWithdrawal = function (amount) { // [DIUBAH] kini lewat fungsi inti
+      cairkanJatahPribadi(amount, document.getElementById('withdrawWallet').value);
+    };
+
+    // Initialize App
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    bindEvents();
+    navigateAuth('splash');
+  </script>
+</body>
+</html>
